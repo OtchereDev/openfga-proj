@@ -1,0 +1,119 @@
+# OpenFGA Authorization Model for Healthcare System (Current SDK Format)
+schema_version: "1.1"
+
+type_definitions:
+  - type: user
+
+  - type: role
+    relations:
+      member:
+        this: {}
+    metadata:
+      relations:
+        member:
+          directly_related_user_types:
+            - type: user
+
+  - type: permission
+    relations:
+      can_access:
+        this: {}
+    metadata:
+      relations:
+        can_access:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
+
+  - type: report
+    relations:
+      owner:
+        this: {}
+      viewer:
+        union:
+          child:
+            - this: {}
+            - computed_userset:
+                object: ""
+                relation: owner
+      editor:
+        union:
+          child:
+            - this: {}
+            - computed_userset:
+                object: ""
+                relation: owner
+      verifier:
+        this: {}
+    metadata:
+      relations:
+        owner:
+          directly_related_user_types:
+            - type: user
+        viewer:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
+        editor:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
+        verifier:
+          directly_related_user_types:
+            - type: user
+
+  - type: appointment
+    relations:
+      creator:
+        this: {}
+      viewer:
+        union:
+          child:
+            - this: {}
+            - computed_userset:
+                object: ""
+                relation: creator
+      editor:
+        union:
+          child:
+            - this: {}
+            - computed_userset:
+                object: ""
+                relation: creator
+    metadata:
+      relations:
+        creator:
+          directly_related_user_types:
+            - type: user
+        viewer:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
+        editor:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
+
+  - type: financial_record
+    relations:
+      viewer:
+        this: {}
+      editor:
+        this: {}
+    metadata:
+      relations:
+        viewer:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
+        editor:
+          directly_related_user_types:
+            - type: user
+            - type: role
+              relation: member
